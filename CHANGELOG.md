@@ -6,7 +6,8 @@
 
 收录 2 个近期新开源语音项目，项目总数 91 → 93：
 
-- **TTS**：Text normalization library for（Apache-2.0）、The official .NET/C# SDK for t（MIT）
+- **zyphra-textnorm**（tts / Apache-2.0）：支持 43 种语言的 TTS 文本正则化库，用 Rust 重写 NeMo 语法并消除 FST 运行时依赖
+- **elevenlabs-dotnet**（tts / MIT）：ElevenLabs 官方 .NET/C# SDK，提供多语言 TTS 与流式音频的云端 API 集成
 
 ### 变更
 
