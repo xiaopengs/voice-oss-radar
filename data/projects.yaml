@@ -6,8 +6,8 @@
 #   4. 新增条目同时更新对应 docs/*.md
 
 meta:
-  version: "0.7.0"
-  updated_at: "2026-11-09"
+  version: "0.8.0"
+  updated_at: "2026-11-16"
   maintainer: xiaopengs
   scope: "语音方向开源项目：ASR / TTS / 全双工 / Agent 编排 / 说话人 / 端侧 / 音频前端 / 变声 / 翻译 / 会议应用"
 
@@ -1079,4 +1079,28 @@ projects:
     one_liner: Windows 端离线提词器：脚本跟着你的说话进度滚动，同时录屏、录摄像头、录麦克风，提词窗口不进画面
     capabilities: [语音跟读滚动, 已读词变暗, 括号提示跳过, 屏幕录制, 摄像头录制, 麦克风录制, 提词器不入画, 完全离线, Vosk本地识别, 模型按需下载]
     note: "Electron + Vosk，Windows 专用；不接任何 AI/LLM 或外部服务，只显示你自己打开的 .txt/.md 脚本，数据不出本机。前身叫 Ghostprompter，v1.3.0 改名。安装包尚未代码签名。它是 ASR 的应用层用法（用识别结果对齐滚动位置），不做转写也不做纪要——和会议转写工具是两回事"
+    verified: "2026-11"
+
+  - id: zyphra-zyphra-textnorm
+    name: zyphra-textnorm
+    repo: https://github.com/Zyphra/zyphra-textnorm
+    category: tts
+    license: Apache-2.0
+    weights_license: N/A
+    language: ['en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'zh', 'ja', 'ko', 'pl', 'nl', 'cs', 'sv', 'da', 'no', 'fi', 'hu', 'ro', 'bg', 'uk', 'hr', 'sk', 'sl', 'et', 'lv', 'lt', 'el', 'tr', 'ar', 'he', 'hi', 'bn', 'ta', 'te', 'ml', 'kn', 'gu', 'mr', 'pa', 'ur', 'fa', 'vi']
+    form: toolkit
+    one_liner: 支持43种语言的TTS文本正则化库，采用Rust重写NeMo语法并消除了FST运行时依赖。
+    capabilities: ['多语言文本正则化', '支持43种语言', 'Rust高性能实现', '消除FST依赖', '移植NeMo语法']
+    note: "该项目在工程上极具价值，通过Rust重写实现了高性能且无FST运行时依赖的多语言TTS文本正则化。但它仅专注于前端文本预处理，不提供实际的语音合成或声学建模功能。需要注意的是，由于其语法移植自NeMo r1.2.0，可能会缺乏对后续版本中新增语言特性或边缘用例的支持。"
+    verified: "2026-11"
+  - id: elevenlabs-elevenlabs-dotnet
+    name: elevenlabs-dotnet
+    repo: https://github.com/elevenlabs/elevenlabs-dotnet
+    category: tts
+    license: MIT
+    language: ['en', 'de', 'es', 'fr', 'it', 'pt', 'pl', 'nl', 'ja', 'ko', 'zh', 'ar', 'hi', 'ru', 'tr']
+    form: library
+    one_liner: ElevenLabs官方.NET SDK，提供高质量多语言文本转语音与语音合成API集成。
+    capabilities: ['文本转语音API', '流式音频输出', '多语言语音合成', '语音克隆集成', '官方C#封装']
+    note: "该SDK作为官方封装，提供了类型安全且支持流式传输的C# API集成，工程完成度高。但它仅作为云端API的客户端，不包含本地模型推理，无法离线使用。使用时需注意音频数据需上传至ElevenLabs云端，开发者需评估API调用成本、网络延迟及数据隐私合规性。"
     verified: "2026-11"

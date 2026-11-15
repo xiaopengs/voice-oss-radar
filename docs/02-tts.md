@@ -26,11 +26,31 @@
 | Spark-TTS | [SparkAudio/Spark-TTS](https://github.com/SparkAudio/Spark-TTS) | 见仓库 | 见仓库 | 中/英 | 基于 LLM 的简洁架构 | 2026-10 |
 | Pocket TTS | [kyutai-labs](https://github.com/kyutai-labs) | 见仓库 | 见仓库 | 多语 | 100M，**CPU 实时**，一行调用 | 2026-10 |
 | Kyutai TTS 1.6B | [kyutai-labs](https://github.com/kyutai-labs) | 见仓库 | 见仓库 | 多语 | 低延迟流式，配套 Unmute | 2026-10 |
+| zyphra-textnorm | [Zyphra/zyphra-textnorm](https://github.com/Zyphra/zyphra-textnorm) | Apache-2.0 | — | 43 语言 | Rust实现 / 文本归一化 / 无FST依赖 | 2026-11 |
+| elevenlabs-dotnet | [elevenlabs/elevenlabs-dotnet](https://github.com/elevenlabs/elevenlabs-dotnet) | MIT | — | 15 语言 | .NET SDK / 官方云端 TTS 接入 | 2026-11 |
 
 ---
 
 ## 重点条目
 
+
+### zyphra-textnorm — 面向 TTS 的跨语言文本归一化 Rust 工具包
+
+**工程价值**：TTS 管线中，文本归一化（TN）是决定合成质量的前置关键步骤（如数字、日期、缩写转读法）。该项目用 Rust 重写了 NeMo 的语法，去除了对 FST（有限状态转换器）运行时的依赖，大幅降低了部署复杂度和内存开销，非常适合需要多语言支持且追求极致推理效率的本地化 TTS 引擎。
+
+**明确边界**：它**不是**语音合成模型，也不包含任何声学模型或声码器。它仅处理输入文本到标准发音文本的转换。
+
+**注意事项**：虽然支持 43 种语言，但各语言的语法覆盖度可能参差不齐。Rust 重写意味着如果需要自定义特定领域的 TN 规则，开发者需要具备一定的 Rust 编程能力，而不是仅仅修改配置文件。
+
+---
+
+### elevenlabs-dotnet — ElevenLabs 官方 .NET/C# API 客户端
+
+**工程价值**：为 .NET 生态开发者提供了无缝接入 ElevenLabs 顶级云端 TTS 服务的官方途径。解决了 C# 开发者在集成商业级零样本克隆、多语言语音合成时，需要手动处理 HTTP 请求、流式音频解码和鉴权逻辑的痛点，显著降低了企业级应用集成音频能力的门槛。
+
+**明确边界**：这**不是**一个本地离线 TTS 方案，也不包含任何模型权重。它完全依赖于 ElevenLabs 的云端 API，必须联网且消耗 API 额度。
+
+**注意事项**：由于是纯 API 封装，项目的实际表现（延迟、音色、并发限制）完全受限于 ElevenLabs 的服务端策略与计费模型。此外，需严格注意商业使用条款，避免将生成的音频用于未经授权的用途。
 ### Qwen3-TTS — 目前最"全"的开放权重 TTS
 
 - **地址**：[QwenLM/Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)

@@ -1,5 +1,18 @@
 # 变更记录
 
+## v0.8.0 - 2026-11-16
+
+### 新增
+
+收录 2 个近期新开源语音项目，项目总数 91 → 93：
+
+- **TTS**：Text normalization library for（Apache-2.0）、The official .NET/C# SDK for t（MIT）
+
+### 变更
+
+- 重新生成 `docs/index.html`：93 张卡片
+- `02-tts.md` 主表与重点条目同步更新
+
 ## v0.7.0 - 2026-11-09
 
 ### 新增
