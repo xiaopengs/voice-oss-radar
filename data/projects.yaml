@@ -6,8 +6,8 @@
 #   4. 新增条目同时更新对应 docs/*.md
 
 meta:
-  version: "0.8.0"
-  updated_at: "2026-11-16"
+  version: "0.9.0"
+  updated_at: "2026-12-02"
   maintainer: xiaopengs
   scope: "语音方向开源项目：ASR / TTS / 全双工 / Agent 编排 / 说话人 / 端侧 / 音频前端 / 变声 / 翻译 / 会议应用"
 
@@ -1104,3 +1104,38 @@ projects:
     capabilities: ['文本转语音API', '流式音频输出', '多语言语音合成', '语音克隆集成', '官方C#封装']
     note: "该SDK作为官方封装，提供了类型安全且支持流式传输的C# API集成，工程完成度高。但它仅作为云端API的客户端，不包含本地模型推理，无法离线使用。使用时需注意音频数据需上传至ElevenLabs云端，开发者需评估API调用成本、网络延迟及数据隐私合规性。"
     verified: "2026-11"
+
+  - id: openformosa-blackbear-asr
+    name: blackbear-asr
+    repo: https://github.com/OpenFormosa/blackbear-asr
+    category: asr
+    license: Apache 2.0
+    weights_license: Apache 2.0
+    language: ['zh', 'nan']
+    form: model
+    one_liner: 支持台湾国语与台语的开源流式语音识别模型，专为实时字幕与语音指令设计。
+    capabilities: ['实时流式识别', '台湾国语支持', '台语识别支持', '实时字幕生成', '语音指令控制', '代码与权重开源']
+    note: "该模型在低延迟流式识别及台湾国语、台语方言支持上具有极高的工程价值，且Apache 2.0协议对商业应用非常友好。但它并不适用于大陆普通话口音识别，也不擅长处理长音频的离线批处理任务。需要注意的是，台语识别的输出可能涉及汉字与罗马拼音的混用，且流式模型在处理超长音频时需注意状态重置以避免累积误差。"
+    verified: "2026-12"
+  - id: meshkati-hammseda
+    name: hammseda
+    repo: https://github.com/Meshkati/hammseda
+    category: asr
+    license: CC-BY-4.0
+    language: ['fa', 'en']
+    form: toolkit
+    one_liner: 一个用于构建开源波斯语-英语代码切换ASR语音数据集的众包平台。
+    capabilities: ['众包语音采集', '音频质量校验', '语码切换支持', '提示词朗读引导', 'HF数据集发布']
+    note: "Hammseda通过众包机制有效解决了稀缺的波斯语-英语代码切换ASR数据收集问题，具有很高的数据构建工程价值。但它仅提供数据采集工具与数据集，本身不包含任何ASR模型或推理能力。使用者需注意众包音频可能存在的背景噪音问题，且该工具严格局限于波斯语与英语的混合场景。"
+    verified: "2026-12"
+  - id: michaelsantos00-minutes
+    name: minutes
+    repo: https://github.com/michaelsantos00/minutes
+    category: meeting-app
+    license: Noncommercial
+    language: ['en']
+    form: desktop
+    one_liner: 一款Mac端私密会议记录应用，支持本地转录、说话人分离及全局语音听写。
+    capabilities: ['本地语音转录', '说话人分离', '全局语音听写', '会议双向录音', '智能笔记生成']
+    note: "该项目在Mac端实现了完全本地化的会议录音与转录，隐私保护极佳且支持说话人分离。但它仅限于macOS桌面端，且明确为非商业许可，无法用于企业级商业部署。此外，本地转录高度依赖设备算力，对老旧Mac的性能可能存在挑战。"
+    verified: "2026-12"

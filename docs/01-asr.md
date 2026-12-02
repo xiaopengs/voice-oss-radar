@@ -24,11 +24,29 @@
 | Nemotron 3.5 Transcribe | [nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B) | OpenMDW-1.1 | 40 语言（31 语种英互译） | 30B-A4B，BF16/FP8/NVFP4 单卡 | 2026-11 |
 | Ming-3.0-asr-tiny | [inclusionAI/Ming-3.0-asr-tiny](https://huggingface.co/inclusionAI/Ming-3.0-asr-tiny) | MIT | 中/英 + 方言 | 8.9B-A2.1B MoE，权重约 11GB | 2026-11 |
 | Audio8 ASR Infinite | [Edge0-AI/Audio8-ASR-Infinite](https://github.com/Edge0-AI/Audio8-ASR-Infinite) | Apache-2.0 | 中/英 | 流式，滚动 KV cache，vLLM | 2026-11 |
+| blackbear-asr | [OpenFormosa/blackbear-asr](https://github.com/OpenFormosa/blackbear-asr) | Apache-2.0 | zh/nan (中/台语) | 模型（流式） | 2026-12 |
+| hammseda | [Meshkati/hammseda](https://github.com/Meshkati/hammseda) | CC-BY-4.0 | fa/en (波斯/英) | 众包平台/数据集 | 2026-12 |
 
 ---
 
 ## 重点条目
 
+
+### blackbear-asr — 面向台湾地区语言的流式 ASR 模型
+
+**工程价值**：解决台湾国语（zh）和台语/闽南语（nan）的实时语音识别需求。在流式场景下表现良好，适用于实时字幕和语音指令控制，填补了特定方言/地区语言在流式识别上的开源空白。
+
+**明确边界**：仅专注于 zh 和 nan 语言，不支持其他语种；作为基础模型，它本身不包含完整的流式服务化封装（如 WebSocket 服务端），需要开发者自行集成流式推理框架。
+
+**注意事项**：台语（nan）的文本转写标准（如白话字、汉字、台罗拼音）可能存在多样性，使用时需确认模型输出的编码和正字法规范；"OpenFormosa" 命名带有特定地域色彩，在跨地区部署或商业宣传时需注意语境。
+
+### hammseda — 波斯语-英语代码切换众包数据平台
+
+**工程价值**：解决多语种混合（Code-switching）场景下 ASR 训练数据极度匮乏的问题。通过众包模式收集波斯语-英语混合的真实语音数据，为训练鲁棒的多语种/代码切换 ASR 模型提供高质量的开源数据源。
+
+**明确边界**：它不是一个 ASR 模型或推理工具，而是一个数据收集和标注的众包平台/工具集。不能直接用于语音识别推理，仅用于构建和发布数据集（如发布至 Hugging Face）。
+
+**注意事项**：数据集的许可为 CC-BY-4.0，虽然对商用友好，但众包数据的质量控制依赖于人工校验流程，需关注其验证机制的严谨性；此外，代码切换数据的分布可能受限于众包参与者的母语背景，需评估数据多样性。
 ### FunASR — 中文场景的事实标准
 
 - **地址**：[modelscope/FunASR](https://github.com/modelscope/FunASR)
