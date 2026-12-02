@@ -6,6 +6,7 @@
 import html
 import json
 import os
+import re
 
 import yaml
 
@@ -36,6 +37,26 @@ FORM_CN = {
 }
 
 COMMERCIAL_OK = ("MIT", "APACHE", "BSD", "MPL", "ISC", "ZLIB")
+
+
+def ver_key(p):
+    """按 verified（YYYY-MM）排序用的键；空值排最后。"""
+    v = (p.get("verified") or "").strip()
+    return v if v else "0000-00"
+
+
+def latest_changelog():
+    """从 CHANGELOG.md 取最新版本号与日期。"""
+    path = os.path.join(BASE, "CHANGELOG.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                m = re.match(r"##\s+v([\d.]+)\s*-\s*(\d{4}-\d{2}-\d{2})", line)
+                if m:
+                    return m.group(1), m.group(2)
+    except OSError:
+        pass
+    return "", ""
 
 
 def lic_class(lic):
@@ -85,9 +106,12 @@ def build():
     for p in projects:
         by_cat.setdefault(p["category"], []).append(p)
 
+    latest_month = max((p.get("verified") or "" for p in projects), default="")
+
     cards_by_cat = {}
     for key, _title, _desc, _doc in CATS:
-        items = by_cat.get(key, [])
+        # 按核实时间从新到旧；同月保持原始录入顺序（稳定排序）
+        items = sorted(by_cat.get(key, []), key=ver_key, reverse=True)
         out = []
         for p in items:
             cls, label = lic_class(p.get("license", ""))
@@ -123,7 +147,7 @@ def build():
                 [p["name"], p["one_liner"], " ".join(p.get("capabilities", [])), note, p.get("license", ""), " ".join(str(x) for x in p.get("language", []))]
             ).lower()
             out.append(
-                """      <article class="card" data-lic="{lic}" data-search="{search}">
+                """      <article class="card" id="p-{slug}" data-lic="{lic}" data-search="{search}">
         <div class="card-head">
           <h3 class="card-name">{name}</h3>
           <span class="form">{form}</span>
@@ -137,9 +161,10 @@ def build():
         </div>
         <div class="card-foot">
           <a href="{repo}" target="_blank" rel="noopener noreferrer">{sr}</a>
-          <span class="date">核实 {ver}</span>
+          <span class="date{ver_cls}">核实 {ver}</span>
         </div>
       </article>""".format(
+                    slug=html.escape(p["name"], quote=True),
                     lic=cls,
                     search=html.escape(search, quote=True),
                     name=name,
@@ -153,9 +178,32 @@ def build():
                     repo=repo,
                     sr=sr,
                     ver=html.escape(p.get("verified", "")),
+                    ver_cls=" is-new" if p.get("verified", "") == latest_month else "",
                 )
             )
         cards_by_cat[key] = "\n".join(out)
+
+    # 最近更新（最新核实月份的项目）
+    recent_items = [p for p in projects if (p.get("verified") or "") == latest_month][:6]
+    if recent_items:
+        rl = "".join(
+            '<li><a href="#p-%s">%s<em>%s</em></a></li>'
+            % (
+                html.escape(p["name"], quote=True),
+                html.escape(p["name"]),
+                html.escape(FORM_CN.get(p.get("form", ""), p.get("form", "")) or p["category"]),
+            )
+            for p in recent_items
+        )
+        recent_html = (
+            '<section class="recent wrap" aria-label="最近更新">'
+            '<div class="recent-inner">'
+            '<p class="recent-label">最近更新 · %s</p>'
+            '<ul class="recent-list">%s</ul>'
+            "</div></section>" % (html.escape(latest_month), rl)
+        )
+    else:
+        recent_html = ""
 
     # 分类导航
     nav = []
@@ -248,6 +296,10 @@ def build():
         )
     lic_chips_html = "".join(lic_chips)
 
+    version, updated_date = latest_changelog()
+    version = version or "0.1.0"
+    updated_date = updated_date or latest_month
+
     page = TEMPLATE.replace("{{NAV}}", nav_html)
     page = page.replace("{{SEGS}}", seg_html)
     page = page.replace("{{LEGEND}}", legend_html)
@@ -257,6 +309,9 @@ def build():
     page = page.replace("{{TOTAL}}", str(total))
     page = page.replace("{{CATCOUNT}}", str(len([c for c in CATS if by_cat.get(c[0])])))
     page = page.replace("{{REPO}}", REPO)
+    page = page.replace("{{RECENT}}", recent_html)
+    page = page.replace("{{UPDATED}}", updated_date)
+    page = page.replace("{{VERSION}}", version)
 
     out_path = os.path.join(BASE, "docs", "index.html")
     with open(out_path, "w", encoding="utf-8") as f:
@@ -270,7 +325,7 @@ TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>语音开源雷达 · 77 个语音开源项目索引</title>
+<title>语音开源雷达 · {{TOTAL}} 个语音开源项目索引</title>
 <meta name="description" content="持续收集与核实的语音方向开源项目索引：ASR、TTS、全双工、语音 Agent、说话人分离、端侧推理、音频前端、变声、语音翻译、会议转写。每条标注代码许可与权重许可。">
 <style>
   :root{
@@ -443,6 +498,7 @@ TEMPLATE = r"""<!doctype html>
   }
   .card{
     min-width:0;
+    scroll-margin-top:110px;
     display:flex;flex-direction:column;gap:10px;
     padding:16px 16px 13px;
     background:var(--surface);
@@ -493,6 +549,28 @@ TEMPLATE = r"""<!doctype html>
   }
   .card-foot a{font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere}
   .date{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap}
+  .date.is-new{color:var(--accent);font-weight:600}
+
+  .recent{padding-top:16px}
+  .recent-inner{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:11px 15px;margin-bottom:14px;
+    background:var(--surface);border:1px solid var(--line-soft);
+    border-left:2px solid var(--accent);border-radius:var(--radius);
+  }
+  .recent-label{
+    margin:0;white-space:nowrap;font-family:var(--mono);font-size:11px;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--accent);
+  }
+  .recent-list{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0}
+  .recent-list a{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--ink);text-decoration:none;
+    border:1px solid var(--line);border-radius:5px;padding:2px 8px;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .recent-list a:hover{border-color:var(--accent);background:var(--surface-2)}
+  .recent-list em{font-style:normal;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
 
   .empty{
     max-width:1480px;margin:48px auto;padding:40px 24px;text-align:center;
@@ -544,7 +622,7 @@ TEMPLATE = r"""<!doctype html>
 
 <header class="top wrap">
   <div class="top-inner">
-    <p class="eyebrow"><b>Voice OSS Radar</b> · v0.1.0 · 更新于 2026-10-27</p>
+    <p class="eyebrow"><b>Voice OSS Radar</b> · v{{VERSION}} · 更新于 {{UPDATED}}</p>
     <h1>语音开源雷达<br><em>{{TOTAL}} 个项目，11 个分类，每条都标了许可</em></h1>
     <p class="lede">持续收集与核实的语音方向开源项目索引。不只列仓库地址——每个项目都记清它能干什么、坑在哪、代码许可与<b>权重许可</b>能不能商用、什么时候核实的。</p>
 
@@ -562,6 +640,8 @@ TEMPLATE = r"""<!doctype html>
     </div>
   </div>
 </header>
+
+{{RECENT}}
 
 <nav class="nav wrap" aria-label="分类导航">
   <ul>
